@@ -395,13 +395,15 @@
   }
   thead th.sticky-rank {
     position: sticky;
-    left: 98px;
+    left: 56px;
     z-index: 6;
     background: #0f172a;
+    padding-left: 3px;
+    padding-right: 3px;
   }
   thead th.sticky-col {
     position: sticky;
-    left: 160px;
+    left: 110px;
     z-index: 6;
     background: #0f172a;
   }
@@ -411,18 +413,22 @@
     z-index: 2;
     background: inherit;
     text-align: center;
+    vertical-align: top;
+    padding: 6px 4px;
     border-right: 1px solid #e2e8f0;
   }
   tbody td.sticky-rank {
     position: sticky;
-    left: 98px;
+    left: 56px;
     z-index: 2;
     background: inherit;
+    padding-left: 3px;
+    padding-right: 3px;
     border-right: 1px solid #e2e8f0;
   }
   tbody td.sticky-col {
     position: sticky;
-    left: 160px;
+    left: 110px;
     z-index: 2;
     background: inherit;
     border-right: 2px solid #cbd5e1;
@@ -518,17 +524,27 @@
   }
   .rank-src-sel {
     display: block;
-    width: 100%;
-    margin-top: 3px;
-    padding: 2px 3px;
-    font-size: 10.5px;
+    width: 44px;
+    max-width: 44px;
+    margin: 3px auto 0;
+    padding: 1px 1px;
+    font-size: 10px;
     font-weight: 600;
     color: #fde047;
     background: #1e293b;
     border: 1px solid rgba(250, 204, 21, 0.55);
-    border-radius: 4px;
+    border-radius: 3px;
     cursor: pointer;
     outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: none;
+    text-align: center;
+    text-align-last: center;
+  }
+  .rank-src-sel::-ms-expand {
+    display: none;
   }
   .rank-src-sel:hover, .rank-src-sel:focus {
     border-color: #fde047;
@@ -568,10 +584,12 @@
     font-weight: 900;
   }
   .mark-group {
-    display: inline-flex;
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 3px;
+    width: 100%;
   }
   .mk-pill {
     background: #ffffff;
@@ -933,11 +951,11 @@
     thead th.sticky-rank, tbody td.sticky-rank {
       position: static !important;
     }
-    thead th[data-col="name"], tbody td[data-col="name"] {
+    thead th[data-col="name"], tbody td[data-col="name"], col[data-col="name"] {
       left: 0px !important;
-      width: 140px !important;
-      min-width: 140px !important;
-      max-width: 140px !important;
+      width: 130px !important;
+      min-width: 130px !important;
+      max-width: 130px !important;
     }
   }
 </style>
@@ -1990,7 +2008,7 @@ const LEGACY_MARK_KEY = "hk_top200_marked_schools_v1";
 
 // Default widths (px) for all 33 columns
 const DEFAULT_WIDTHS = {
-  marked: 98, rank: 104, name: 195, nameTrad: 195, examTime: 145, applyDeadline: 145, userNote: 210, en: 215, area: 112, type: 88, gender: 68, fee: 108,
+  marked: 56, rank: 54, name: 130, nameTrad: 130, examTime: 145, applyDeadline: 145, userNote: 210, en: 215, area: 112, type: 88, gender: 68, fee: 108,
   b1a: 86, b1b: 86, b1c: 86, b1tot: 94, remark: 245,
   realCls: 108, realYr: 95, real1a: 86, real1b: 86, real1c: 86, realTot: 132, realDetail: 280,
   lang: 185, dragon: 205, feat: 215, eca: 205, url: 175,
@@ -2205,7 +2223,12 @@ function applyViewPrefsOnly(st, defaultOrder) {
   if (st.colWidths && typeof st.colWidths === "object") {
     COL_WIDTHS = { ...DEFAULT_WIDTHS, ...st.colWidths };
     if (COL_WIDTHS.r1 === 72) COL_WIDTHS.r1 = 116;
-    if (!COL_WIDTHS.rank || COL_WIDTHS.rank <= 65) COL_WIDTHS.rank = 104;
+    if (!st.schemaVer || st.schemaVer < 7) {
+      COL_WIDTHS.marked = DEFAULT_WIDTHS.marked;
+      COL_WIDTHS.rank = DEFAULT_WIDTHS.rank;
+      COL_WIDTHS.name = DEFAULT_WIDTHS.name;
+      COL_WIDTHS.nameTrad = DEFAULT_WIDTHS.nameTrad;
+    }
   }
   if (st.sortState && st.sortState.key && validColsSet.has(st.sortState.key)) SORT_STATE = st.sortState;
   if (st.colFilters && typeof st.colFilters === "object") {
@@ -2248,6 +2271,7 @@ function saveAllState() {
     };
   }
   const viewPrefs = {
+    schemaVer: 7,
     colOrder: COL_ORDER,
     hiddenCols: [...HIDDEN_COLS],
     colWidths: COL_WIDTHS,
@@ -2773,10 +2797,10 @@ const COLUMNS = [
   { key: "rank", label: "名次", thCls: "sticky-rank num", tdCls: "sticky-rank num", isNum: true,
     getThHtml: () => `名次
       <select class="rank-src-sel" onchange="onChangeRankBasis(this.value, event)" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()" title="默认按「平均排名」排定表内名次，可下拉切换显示并按指定单榜排名排序">
-        <option value="avg" ${RANK_BASIS === 'avg' ? 'selected' : ''}>平均排名</option>
-        <option value="r1" ${RANK_BASIS === 'r1' ? 'selected' : ''}>①教育出版社</option>
-        <option value="r3" ${RANK_BASIS === 'r3' ? 'selected' : ''}>②MySchool</option>
-        <option value="r5" ${RANK_BASIS === 'r5' ? 'selected' : ''}>③PrimaryBanding</option>
+        <option value="avg" ${RANK_BASIS === 'avg' ? 'selected' : ''}>平均</option>
+        <option value="r1" ${RANK_BASIS === 'r1' ? 'selected' : ''}>①教出</option>
+        <option value="r3" ${RANK_BASIS === 'r3' ? 'selected' : ''}>②MyS</option>
+        <option value="r5" ${RANK_BASIS === 'r5' ? 'selected' : ''}>③PB</option>
       </select>`,
     getVal: d => getActiveRankVal(d),
     getNum: d => getActiveRankNum(d),
@@ -3298,7 +3322,7 @@ function renderHeader(segs) {
     const seamCls = `${s.seamLeft ? 'seam-left' : ''} ${s.seamRight ? 'seam-right' : ''}`.trim();
     const active = isColFiltered(c.key);
     const isSorted = SORT_STATE.key === c.key;
-    const sortArrow = isSorted ? (SORT_STATE.dir === "asc" ? " ↑" : " ↓") : "";
+    const sortArrow = (isSorted && c.key !== "rank") ? (SORT_STATE.dir === "asc" ? " ↑" : " ↓") : "";
     const titleHtml = c.getThHtml ? c.getThHtml() : (c.thHtml || c.label);
     return `<th class="${c.thCls} ${seamCls}" data-col="${c.key}" onmousedown="startColReorder('${c.key}', event)" title="按住表头空白或标题左右拖动，可自由调整列的前后顺序${s.seamRight ? '（右侧有已隐藏列，可在顶部「显示列」勾选恢复）' : ''}">
       <div class="th-inner">
